@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنیاباد (BANIABAD) — چت‌روم آنلاین</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #061024;
+      --navy-900: #0b1d3a;
+      --navy-800: #122c56;
+      --blue-500: #2b7de9;
+      --blue-300: #7cc0ff;
+      --white: #f7fbff;
+      --muted: #9eb7d6;
+      --border: rgba(124, 192, 255, 0.18);
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #153566 0%, var(--navy-950) 65%);
+      color: var(--white);
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: rgba(11, 29, 58, 0.72);
+      border-inline: 1px solid var(--border);
+    }
+    header {
+      padding: 14px 16px;
+      background: rgba(6, 16, 36, 0.9);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-300));
+      color: var(--navy-950); font-weight: 800;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 16px; }
+    .brand small { color: var(--muted); font-size: 11px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--navy-800);
+      color: var(--white);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--blue-500), #1d5ec4);
+      border-color: transparent;
+      font-weight: 700;
+    }
+    button.danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input, textarea {
+      width: 100%;
+      background: rgba(6, 16, 36, 0.85);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .card {
+      margin: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(18, 44, 86, 0.55);
+      border: 1px solid var(--border);
+    }
+    .screen { display: none; flex: 1; flex-direction: column; }
+    .screen.active { display: flex; }
+    .pinned {
+      margin: 10px 14px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(43, 125, 233, 0.18);
+      border: 1px solid rgba(124, 192, 255, 0.4);
+      font-size: 13px;
+    }
+    .messages {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(6, 16, 36, 0.72);
+      border: 1px solid var(--border);
+    }
+    .msg.system {
+      text-align: center;
+      color: var(--blue-300);
+      background: rgba(43, 125, 233, 0.1);
+      font-size: 12px;
+    }
+    .msg-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--blue-300); margin-bottom: 4px; }
+    .quote {
+      border-right: 3px solid var(--blue-300);
+      padding-right: 8px;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .typing { padding: 0 16px 6px; font-size: 12px; color: var(--blue-300); min-height: 18px; }
+    .composer {
+      padding: 10px 14px 14px;
+      background: rgba(6, 16, 36, 0.92);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .composer-row { display: flex; gap: 8px; }
+    .reply-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(43, 125, 233, 0.16);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: rgba(6, 16, 36, 0.65);
+      border: 1px solid var(--border); font-size: 13px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-left: 6px; }
+    .err { color: #fca5a5; font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">ب</div>
+      <div>
+        <h1>بنیاباد (BANIABAD)</h1>
+        <small id="connLabel">در انتظار اتصال...</small>
+      </div>
+    </div>
+    <div class="tabs" id="navTabs" style="display:none;">
+      <button data-tab="chat">چت</button>
+      <button data-tab="online">آنلاین (<span id="onlineCount">0</span>)</button>
+      <button data-tab="settings">تنظیمات</button>
+      <button data-tab="admin">مدیریت</button>
+    </div>
+  </header>
+
+  <section id="screen-auth" class="screen active">
+    <div class="card" style="margin-top:28px;">
+      <h2 style="margin-top:0;">ورود به بنیاباد</h2>
+      <p style="color:var(--muted);font-size:13px;">بدون ثبت‌نام و ایمیل؛ فقط رمز عمومی را بزن و یک نام یکتا انتخاب کن.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="passInput" type="password" placeholder="رمز عمومی ورود" />
+        <input id="nameInput" type="text" maxlength="24" placeholder="نام دلخواه (مثلاً محمدجواد یا علی)" />
+        <button id="loginBtn" class="primary">ورود به چت‌روم</button>
+      </div>
+      <div id="authError" class="err"></div>
+    </div>
+  </section>
+
+  <section id="screen-chat" class="screen">
+    <div id="pinnedBox" class="pinned" style="display:none;"></div>
+    <div id="messagesList" class="messages"></div>
+    <div id="typingIndicator" class="typing"></div>
+    <div class="composer">
+      <div id="replyBar" class="reply-bar">
+        <span id="replyText"></span>
+        <button id="cancelReplyBtn" style="padding:3px 8px;font-size:11px;">لغو</button>
+      </div>
+      <div class="composer-row">
+        <input id="msgInput" type="text" maxlength="600" placeholder="پیام متنی بنویس (ارسال فایل غیرفعال است)..." />
+        <button id="sendBtn" class="primary">ارسال</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-online" class="screen">
+    <div class="card">
+      <h3 style="margin-top:0;">کاربران آنلاین</h3>
+      <div id="onlineList" class="list"></div>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="screen">
+    <div class="card">
+      <h3 style="margin-top:0;">تنظیمات حساب</h3>
+      <div class="row"><span>نام شما:</span><strong id="myNameLabel">—</strong></div>
+      <div class="row" style="margin-top:8px;"><span>وضعیت اتصال:</span><span id="myConnLabel">—</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+        <button id="openRulesBtn">قوانین بنیاباد</button>
+        <button id="openAboutBtn">درباره بنیاباد</button>
+        <button id="logoutBtn" class="danger">خروج از حساب</button>
+      </div>
+    </div>
+    <div id="infoCard" class="card" style="display:none;">
+      <h4 id="infoTitle" style="margin-top:0;"></h4>
+      <p id="infoBody" style="white-space:pre-line;line-height:1.8;font-size:13px;color:var(--white);"></p>
+    </div>
+  </section>
+
+  <section id="screen-admin" class="screen">
+    <div id="adminGate" class="card">
+      <h3 style="margin-top:0;">ورود به پنل مدیریت</h3>
+      <input id="adminPassInput" type="password" placeholder="رمز پنل مدیریت" />
+      <button id="adminLoginBtn" class="primary" style="margin-top:10px;">تایید رمز مدیر</button>
+      <div id="adminError" class="err"></div>
+    </div>
+    <div id="adminPanel" style="display:none;">
+      <div class="card">
+        <h3 style="margin-top:0;">پیام سنجاق‌شده و تنظیمات روم</h3>
+        <input id="pinInput" type="text" placeholder="متن پیام سنجاق‌شده..." />
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button id="savePinBtn" class="primary">سنجاق کردن</button>
+          <button id="clearPinBtn">حذف سنجاق</button>
+          <button id="toggleJoinMsgBtn">تغییر وضعیت پیام ورود/خروج</button>
+          <button id="clearMsgsBtn" class="danger">پاک‌سازی پیام‌ها</button>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0;">تغییر رمز عمومی ورود</h4>
+        <input id="newPublicPassInput" type="text" placeholder="رمز عمومی جدید..." />
+        <button id="savePublicPassBtn" class="primary" style="margin-top:8px;">ذخیره رمز عمومی</button>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0;">ویرایش قوانین</h4>
+        <textarea id="rulesEditor" rows="5"></textarea>
+        <button id="saveRulesBtn" class="primary" style="margin-top:8px;">ذخیره قوانین</button>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0;">مدیریت کاربران و نام‌ها</h4>
+        <div id="adminUsersList" class="list"></div>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0;">مدیریت پیام‌ها</h4>
+        <div id="adminMsgsList" class="list"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getFirestore, collection, doc, setDoc, addDoc, deleteDoc, updateDoc,
+    onSnapshot, query, orderBy, limit, serverTimestamp, getDoc, getDocs, writeBatch
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAfukcwdM1uCvb_su_72xKRtuUBRHLx26Q",
+    authDomain: "baniabad-room.firebaseapp.com",
+    projectId: "baniabad-room",
+    storageBucket: "baniabad-room.firebasestorage.app",
+    messagingSenderId: "552726415961",
+    appId: "1:552726415961:web:e68845172b68f2da49bf48",
+    measurementId: "G-GT9HN60F4V"
+  };
+
+  const DEFAULT_PUBLIC_PASS = "1387m1387";
+  const ADMIN_PASS = "1387m1387m";
+  const DEFAULT_RULES =
+    "۱. احترام به تمام کاربران الزامی است.\n" +
+    "۲. هرگونه توهین، تهدید، مزاحمت یا اسپم ممنوع است.\n" +
+    "۳. تبلیغات بدون اجازه مدیر ممنوع است.";
+  const ABOUT_TEXT =
+    "بنیاباد (BANIABAD)\nچت‌روم عمومی، ساده و لحظه‌ای برای گفت‌وگوی کاربران با طراحی راست‌چین و مینیمال.";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const clientId = localStorage.getItem("baniabad_cid") || ("u_" + crypto.randomUUID().slice(0, 12));
+  localStorage.setItem("baniabad_cid", clientId);
+
+  let currentUser = null;
+  let replyTo = null;
+  let adminUnlocked = false;
+  let lastRateTs = 0;
+  let configCache = {
+    publicPass: DEFAULT_PUBLIC_PASS,
+    pinnedMessage: "",
+    rules: DEFAULT_RULES,
+    showJoinLeave: true
+  };
+  let latestMessages = [];
+  let latestUsers = [];
+
+  const $ = (id) => document.getElementById(id);
+  const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  function setConnStatus(ok) {
+    $("connLabel").textContent = ok ? "متصل به بنیاباد" : "در حال اتصال مجدد...";
+    $("myConnLabel").textContent = ok ? "متصل" : "قطع / در حال اتصال";
+    $("myConnLabel").style.color = ok ? "var(--ok)" : "var(--danger)";
+  }
+
+  function showScreen(name) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $("screen-" + name).classList.add("active");
+    document.querySelectorAll("#navTabs button").forEach(b => {
+      b.style.borderColor = b.dataset.tab === name ? "var(--blue-300)" : "var(--border)";
+    });
+  }
+
+  const configRef = doc(db, "baniabad", "config");
+  async function ensureConfig() {
+    const snap = await getDoc(configRef);
+    if (!snap.exists()) {
+      await setDoc(configRef, {
+        publicPass: DEFAULT_PUBLIC_PASS,
+        pinnedMessage: "",
+        rules: DEFAULT_RULES,
+        showJoinLeave: true
+      });
+    }
+  }
+
+  onSnapshot(configRef, (snap) => {
+    setConnStatus(true);
+    if (snap.exists()) {
+      configCache = { ...configCache, ...snap.data() };
+      const p = configCache.pinnedMessage?.trim();
+      $("pinnedBox").style.display = p ? "block" : "none";
+      $("pinnedBox").textContent = p ? "📌 پیام سنجاق‌شده: " + p : "";
+      $("pinInput").value = configCache.pinnedMessage || "";
+      $("rulesEditor").value = configCache.rules || DEFAULT_RULES;
+      $("toggleJoinMsgBtn").textContent = configCache.showJoinLeave ? "غیرفعال کردن پیام ورود/خروج" : "فعال کردن پیام ورود/خروج";
+    }
+  }, () => setConnStatus(false));
+
+  $("loginBtn").onclick = async () => {
+    $("authError").textContent = "";
+    const pass = $("passInput").value.trim();
+    const name = $("nameInput").value.trim();
+    if (!pass || !name) {
+      $("authError").textContent = "رمز عمومی و نام را وارد کن.";
+      return;
+    }
+    try {
+      await ensureConfig();
+      if (pass !== (configCache.publicPass || DEFAULT_PUBLIC_PASS)) {
+        $("authError").textContent = "رمز عمومی اشتباه است.";
+        return;
+      }
+      const usersSnap = await getDocs(collection(db, "baniabad_users"));
+      const now = Date.now();
+      const taken = usersSnap.docs.some(d => {
+        const data = d.data();
+        return d.id !== clientId && data.name === name && (now - (data.lastSeen || 0) < 90000);
+      });
+      if (taken) {
+        $("authError").textContent = "این نام هم‌اکنون در بین کاربران آنلاین استفاده می‌شود.";
+        return;
+      }
+      const existingMe = usersSnap.docs.find(d => d.id === clientId)?.data();
+      if (existingMe?.banned) {
+        $("authError").textContent = "حساب شما توسط مدیر مسدود شده است.";
+        return;
+      }
+      const finalName = existingMe?.lockedName || name;
+      await setDoc(doc(db, "baniabad_users", clientId), {
+        name: finalName,
+        lockedName: finalName,
+        banned: false,
+        typing: false,
+        lastSeen: now,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      currentUser = { id: clientId, name: finalName };
+      localStorage.setItem("baniabad_saved_name", finalName);
+      $("myNameLabel").textContent = finalName;
+      $("navTabs").style.display = "flex";
+      showScreen("chat");
+      if (configCache.showJoinLeave) {
+        await addDoc(collection(db, "baniabad_messages"), {
+          type: "system",
+          text: `${finalName} به بنیاباد خوش آمد!`,
+          createdAt: Date.now()
+        });
+      }
+    } catch (e) {
+      $("authError").textContent = "خطا در اتصال به دیتابیس: " + e.message;
+    }
+  };
+
+  const savedName = localStorage.getItem("baniabad_saved_name");
+  if (savedName) {
+    $("nameInput").value = savedName;
+    $("nameInput").readOnly = true;
+  }
+
+  setInterval(async () => {
+    if (!currentUser) return;
+    try {
+      await setDoc(doc(db, "baniabad_users", clientId), { lastSeen: Date.now() }, { merge: true });
+      setConnStatus(true);
+    } catch { setConnStatus(false); }
+  }, 25000);
+
+  async function leaveRoom() {
+    if (!currentUser) return;
+    const n = currentUser.name;
+    currentUser = null;
+    try {
+      await deleteDoc(doc(db, "baniabad_users", clientId));
+      if (configCache.showJoinLeave) {
+        await addDoc(collection(db, "baniabad_messages"), {
+          type: "system",
+          text: `${n} از بنیاباد خارج شد.`,
+          createdAt: Date.now()
+        });
+      }
+    } catch {}
+  }
+  window.addEventListener("beforeunload", () => { if (currentUser) navigator.sendBeacon?.(""); leaveRoom(); });
+  $("logoutBtn").onclick = async () => { await leaveRoom(); $("navTabs").style.display = "none"; showScreen("auth"); };
+
+  document.querySelectorAll("#navTabs button").forEach(btn => {
+    btn.onclick = () => showScreen(btn.dataset.tab);
+  });
+  $("openRulesBtn").onclick = () => {
+    $("infoCard").style.display = "block";
+    $("infoTitle").textContent = "قوانین بنیاباد";
+    $("infoBody").textContent = configCache.rules || DEFAULT_RULES;
+  };
+  $("openAboutBtn").onclick = () => {
+    $("infoCard").style.display = "block";
+    $("infoTitle").textContent = "درباره بنیاباد";
+    $("infoBody").textContent = ABOUT_TEXT;
+  };
+
+  $("cancelReplyBtn").onclick = () => { replyTo = null; $("replyBar").style.display = "none"; };
+  $("sendBtn").onclick = sendMessage;
+  $("msgInput").onkeydown = (e) => { if (e.key === "Enter") sendMessage(); };
+  $("msgInput").oninput = async () => {
+    if (!currentUser) return;
+    try { await setDoc(doc(db, "baniabad_users", clientId), { typing: true, lastSeen: Date.now() }, { merge: true }); } catch {}
+  };
+
+  async function sendMessage() {
+    if (!currentUser) return;
+    const text = $("msgInput").value.trim();
+    if (!text) return;
+    const now = Date.now();
+    if (now - lastRateTs < 1200) return;
+    lastRateTs = now;
+
+    const meSnap = await getDoc(doc(db, "baniabad_users", clientId));
+    if (meSnap.data()?.banned) { alert("شما مسدود شده‌اید."); return; }
+
+    await addDoc(collection(db, "baniabad_messages"), {
+      type: "text",
+      senderId: clientId,
+      senderName: currentUser.name,
+      text,
+      replyTo: replyTo ? { senderName: replyTo.senderName, text: replyTo.text } : null,
+      createdAt: now
+    });
+    $("msgInput").value = "";
+    replyTo = null;
+    $("replyBar").style.display = "none";
+    try { await setDoc(doc(db, "baniabad_users", clientId), { typing: false }, { merge: true }); } catch {}
+  }
+
+  onSnapshot(query(collection(db, "baniabad_messages"), orderBy("createdAt", "asc"), limit(150)), (snap) => {
+    latestMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderMessages();
+    renderAdminMsgs();
+  });
+
+  function renderMessages() {
+    const box = $("messagesList");
+    box.innerHTML = "";
+    for (const m of latestMessages) {
+      const div = document.createElement("div");
+      if (m.type === "system") {
+        div.className = "msg system";
+        div.textContent = m.text;
+      } else {
+        div.className = "msg";
+        const t = new Date(m.createdAt || Date.now()).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+        div.innerHTML = `
+          <div class="msg-head"><strong>${escapeHtml(m.senderName)}</strong><span>${t}</span></div>
+          ${m.replyTo ? `<div class="quote">${escapeHtml(m.replyTo.senderName)}: ${escapeHtml(m.replyTo.text)}</div>` : ""}
+          <div>${escapeHtml(m.text)}</div>
+          <div style="margin-top:6px;text-align:left;"><button style="padding:3px 8px;font-size:11px;" data-reply="${m.id}">پاسخ</button></div>
+        `;
+        div.querySelector("[data-reply]").onclick = () => {
+          replyTo = { senderName: m.senderName, text: m.text };
+          $("replyText").textContent = `پاسخ به ${m.senderName}: ${m.text}`;
+          $("replyBar").style.display = "flex";
+        };
+      }
+      box.appendChild(div);
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+
+  onSnapshot(collection(db, "baniabad_users"), (snap) => {
+    const now = Date.now();
+    latestUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(u => now - (u.lastSeen || 0) < 90000);
+    $("onlineCount").textContent = latestUsers.length;
+    $("onlineList").innerHTML = latestUsers.map(u =>
+      `<div class="row"><span><span class="dot" style="background:${u.banned ? "var(--danger)" : "var(--ok)"}"></span>${escapeHtml(u.name)}</span><small>${u.typing ? "در حال تایپ..." : "آنلاین"}</small></div>`
+    ).join("") || `<div class="row">کاربری آنلاین نیست.</div>`;
+
+    const typers = latestUsers.filter(u => u.typing && u.id !== clientId).map(u => u.name);
+    $("typingIndicator").textContent = typers.length ? `${typers.join("، ")} در حال تایپ...` : "";
+    renderAdminUsers();
+  });
+
+  $("adminLoginBtn").onclick = () => {
+    if ($("adminPassInput").value.trim() === ADMIN_PASS) {
+      adminUnlocked = true;
+      $("adminGate").style.display = "none";
+      $("adminPanel").style.display = "block";
+      renderAdminUsers();
+      renderAdminMsgs();
+    } else {
+      $("adminError").textContent = "رمز مدیر اشتباه است.";
+    }
+  };
+  $("savePinBtn").onclick = () => updateDoc(configRef, { pinnedMessage: $("pinInput").value.trim() });
+  $("clearPinBtn").onclick = () => updateDoc(configRef, { pinnedMessage: "" });
+  $("toggleJoinMsgBtn").onclick = () => updateDoc(configRef, { showJoinLeave: !configCache.showJoinLeave });
+  $("savePublicPassBtn").onclick = async () => {
+    const v = $("newPublicPassInput").value.trim();
+    if (!v) return;
+    await updateDoc(configRef, { publicPass: v });
+    $("newPublicPassInput").value = "";
+    alert("رمز عمومی تغییر کرد.");
+  };
+  $("saveRulesBtn").onclick = () => updateDoc(configRef, { rules: $("rulesEditor").value });
+  $("clearMsgsBtn").onclick = async () => {
+    if (!confirm("همه پیام‌ها پاک شوند؟")) return;
+    const snap = await getDocs(collection(db, "baniabad_messages"));
+    const batch = writeBatch(db);
+    snap.docs.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  };
+
+  function renderAdminUsers() {
+    if (!adminUnlocked) return;
+    $("adminUsersList").innerHTML = latestUsers.map(u => `
+      <div class="row">
+        <span>${escapeHtml(u.name)} ${u.banned ? "(مسدود)" : ""}</span>
+        <div style="display:flex;gap:6px;">
+          <button data-ban="${u.id}" data-val="${!u.banned}">${u.banned ? "آزادسازی" : "مسدود"}</button>
+          <button class="danger" data-kick="${u.id}">حذف نشست</button>
+        </div>
+      </div>
+    `).join("");
+    $("adminUsersList").querySelectorAll("[data-ban]").forEach(b => {
+      b.onclick = () => updateDoc(doc(db, "baniabad_users", b.dataset.ban), { banned: b.dataset.val === "true" });
+    });
+    $("adminUsersList").querySelectorAll("[data-kick]").forEach(b => {
+      b.onclick = () => deleteDoc(doc(db, "baniabad_users", b.dataset.kick));
+    });
+  }
+
+  function renderAdminMsgs() {
+    if (!adminUnlocked) return;
+    $("adminMsgsList").innerHTML = latestMessages.slice(-30).reverse().map(m => `
+      <div class="row">
+        <span><strong>${escapeHtml(m.senderName || "سیستم")}:</strong> ${escapeHtml(m.text)}</span>
+        <button class="danger" data-delmsg="${m.id}">حذف</button>
+      </div>
+    `).join("");
+    $("adminMsgsList").querySelectorAll("[data-delmsg]").forEach(b => {
+      b.onclick = () => deleteDoc(doc(db, "baniabad_messages", b.dataset.delmsg));
+    });
+  }
+</script>
+</body>
+</html>
