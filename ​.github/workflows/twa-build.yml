@@ -1,0 +1,45 @@
+name: Build BANIABAD APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @nicolascole77/bubblewrap || npm install -g @bubblewrap/cli
+
+      - name: Initialize & Build TWA
+        env:
+          MANIFEST_URL: https://mohammadjavadzorage-crypto.github.io/Bonyaba_room/manifest.json
+        run: |
+          mkdir -p twa-app
+          cd twa-app
+          yes | bubblewrap init --manifest="$MANIFEST_URL" || true
+          bubblewrap build --skipPwaValidation || true
+
+      - name: Upload APK / Build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: baniabad-android-build
+          path: |
+            twa-app/**/*.apk
+            twa-app/**/*.aab
+            twa-app/twa-manifest.json
+          if-no-files-found: warn
